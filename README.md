@@ -1,5 +1,7 @@
 # Datacteur
 
+[![Tests](https://github.com/MoonCodePyth/datacteur/actions/workflows/tests.yml/badge.svg)](https://github.com/MoonCodePyth/datacteur/actions/workflows/tests.yml)
+
 **Détecte les données personnelles dans vos données et prépare votre registre des traitements RGPD.**
 
 Datacteur analyse vos fichiers (et bientôt vos bases de données) en local, repère les colonnes
@@ -111,6 +113,24 @@ La commande affiche, par catégorie, la **précision** (part des détections jus
 et le **rappel** (part des vraies données retrouvées), ainsi que les types de données
 pas encore couverts.
 
+### Résultats
+
+Mesurés sur le jeu synthétique [TypicaAI/pii-masking-60k_fr](https://huggingface.co/datasets/TypicaAI/pii-masking-60k_fr)
+(texte libre en français) :
+
+| Catégorie | Précision | Rappel | F1 | Méthode |
+|---|---|---|---|---|
+| E-mail | 99 % | 100 % | 99 % | expression régulière |
+| IBAN | 100 % | 100 % | 100 % | format + modulo 97 |
+| IMEI | 100 % | 96 % | 98 % | 15 chiffres + Luhn |
+| Téléphone | 86 % | 32 % | 47 % | libphonenumber |
+| Nom de personne | 56 % | 66 % | 60 % | Presidio + spaCy `fr_core_news_md`, nettoyé |
+| Lieu | 42 % | 67 % | 52 % | Presidio + spaCy `fr_core_news_md`, nettoyé |
+| Carte bancaire | 33 % | 8 % | 14 % | Luhn (voir limite ci-dessous) |
+
+Le nettoyage des détections Presidio (formules de politesse, civilités, e-mails et identifiants
+pris pour des noms ou des lieux) a fait passer la précision des noms de **35 % à 56 %** sans perte de rappel.
+
 Pour les noms et les lieux (option `nlp`), la comparaison se fait mot à mot. Les morceaux
 d'adresse (numéro de rue, complément, direction, code postal) et les civilités sont
 « neutres » : les trouver ou les rater n'est pas compté comme une erreur.
@@ -160,7 +180,8 @@ spaCy français. Sans ces paquets, ces deux détecteurs sont simplement désacti
 - [x] Génération de fiches de registre (YAML, Markdown) inspirées du modèle CNIL
 - [x] Export Excel des fiches de registre
 - [x] Suggestions de finalité, base légale et durée de conservation par un LLM local (Ollama)
-- [ ] GitHub Action et intégration dbt
+- [x] Intégration continue (GitHub Actions : ruff + pytest)
+- [ ] GitHub Action de scan et intégration dbt
 
 ## Principes
 

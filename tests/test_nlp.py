@@ -54,7 +54,9 @@ def test_etiquettes_neutres(monkeypatch):
     df = pd.DataFrame(
         {
             "unmasked_text": ["Au 9128 N Union Street."],
-            "privacy_mask": ["{'[BUILDINGNUMBER_1]': '9128', '[ORDINALDIRECTION_1]': 'N', '[STREET_1]': 'Union Street'}"],
+            "privacy_mask": [
+                "{'[BUILDINGNUMBER_1]': '9128', '[ORDINALDIRECTION_1]': 'N', '[STREET_1]': 'Union Street'}"
+            ],
         }
     )
     score = evaluation.evaluate(df, "unmasked_text", "privacy_mask").scores["lieu"]

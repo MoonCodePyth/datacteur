@@ -60,7 +60,8 @@ def construire_message(fiche: dict) -> str:
     lignes = [f"Nom du traitement : {fiche['traitement']}", "Catégories de données détectées :"]
     for c in fiche.get("categories_de_donnees", []):
         colonnes = ", ".join(col.split("→")[-1].strip() for col in c["colonnes"])
-        lignes.append(f"- {c['categorie']} (sensibilité {c['sensibilite']}) : {', '.join(c['donnees'])} ; colonnes : {colonnes}")
+        donnees = ", ".join(c["donnees"])
+        lignes.append(f"- {c['categorie']} (sensibilité {c['sensibilite']}) : {donnees} ; colonnes : {colonnes}")
     if fiche.get("points_de_vigilance"):
         lignes.append("Points de vigilance : " + " ".join(fiche["points_de_vigilance"]))
     finalites = fiche.get("finalites")
