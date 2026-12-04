@@ -51,20 +51,27 @@ La commande affiche, par catégorie, la **précision** (part des détections jus
 et le **rappel** (part des vraies données retrouvées), ainsi que les types de données
 pas encore couverts.
 
+> **Limite connue des données synthétiques.** Dans le jeu TypicaAI/pii-masking-60k_fr, seuls
+> 10 % des numéros de carte annotés respectent la clé de Luhn : les autres sont des suites de
+> chiffres aléatoires qu'aucune vraie carte ne peut avoir. Datacteur conserve volontairement
+> la vérification de Luhn, indispensable pour éviter les fausses alertes sur des données réelles.
+
 ## Deux modes de détection
 
 - **valeurs** : la cellule entière est une donnée personnelle (une colonne d'e-mails, de NIR…) ;
 - **texte libre** : la cellule contient des données personnelles au milieu d'une phrase
   (commentaires, messages, tickets). Réglable avec `--text-threshold` (5 % des lignes par défaut).
 
-## Ce qui est détecté (v0.2)
+## Ce qui est détecté (v0.5)
 
 | Catégorie | Méthode | Sensibilité |
 |---|---|---|
 | Adresse e-mail | format | standard |
-| Téléphone français | format | standard |
+| Téléphone (tous pays, via libphonenumber) | format + validité du numéro | standard |
 | Numéro de sécurité sociale (NIR) | format + clé de contrôle | élevée |
 | IBAN | format + modulo 97 | élevée |
+| Carte bancaire | 13 à 19 chiffres + clé de Luhn | élevée |
+| Identifiant de téléphone (IMEI) | 15 chiffres + clé de Luhn | standard |
 | Nom, prénom, adresse, date de naissance… | indices dans le nom de colonne | standard |
 
 ## Feuille de route
@@ -72,6 +79,7 @@ pas encore couverts.
 - [x] Scan de fichiers CSV et Parquet
 - [x] Détection dans le texte libre (e-mail, téléphone, NIR, IBAN)
 - [x] Commande d'évaluation (précision, rappel, F1)
+- [x] Cartes bancaires, IMEI et téléphones internationaux
 - [ ] Connexion à PostgreSQL
 - [ ] Détection enrichie avec Microsoft Presidio (noms de personnes, adresses)
 - [ ] Génération de fiches de registre (YAML, Markdown, Excel) inspirées du modèle CNIL

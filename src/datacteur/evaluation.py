@@ -33,6 +33,10 @@ LABEL_TO_CATEGORY: dict[str, str] = {
     "PHONE_NUMBER": "telephone",
     "TELEPHONENUM": "telephone",
     "IBAN": "iban",
+    "CREDITCARDNUMBER": "carte_bancaire",
+    "CREDIT_CARD": "carte_bancaire",
+    "PHONEIMEI": "imei",
+    "IMEI": "imei",
 }
 
 _LABEL_KEY_RE = re.compile(r"^\[?([A-Z_]+?)(?:_\d+)?\]?$")
