@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "datacteur"
+version = "0.2.0"
+description = "Détecte les données personnelles dans vos données et prépare votre registre des traitements RGPD."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Mathis", email = "" }]
+keywords = ["rgpd", "gdpr", "pii", "data-engineering", "cnil", "privacy"]
+dependencies = [
+    "pandas>=2.0",
+    "pyarrow>=15.0",
+    "typer>=0.12",
+    "rich>=13.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+
+[project.scripts]
+datacteur = "datacteur.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/datacteur"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 110

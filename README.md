@@ -1,0 +1,77 @@
+# Datacteur
+
+**Détecte les données personnelles dans vos données et prépare votre registre des traitements RGPD.**
+
+Datacteur analyse vos fichiers (et bientôt vos bases de données) en local, repère les colonnes
+contenant des données personnelles, avec une attention particulière aux formats français
+(numéro de sécurité sociale, IBAN, téléphones), puis vous aide à documenter vos traitements.
+
+> ⚠️ Datacteur est une **aide à la conformité**, pas une certification. La qualification
+> finale des données et des traitements revient au responsable du traitement ou au DPO.
+
+## Pourquoi
+
+- Avant d'envoyer des données à un LLM, de les partager ou de les publier, il faut savoir ce qu'elles contiennent.
+- Le registre des activités de traitement (article 30 du RGPD) est obligatoire mais rarement à jour.
+- Les outils existants sont souvent lourds, payants ou pensés pour d'autres pays.
+
+## Installation
+
+```bash
+git clone https://github.com/MoonCodePyth/datacteur.git
+cd datacteur
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+## Utilisation
+
+```bash
+# Générer un jeu de démonstration 100 % fictif
+python examples/generer_demo.py
+
+# Analyser un fichier CSV ou Parquet
+datacteur scan examples/clients_demo.csv
+
+# Sortie JSON (pour l'intégrer à un pipeline)
+datacteur scan examples/clients_demo.csv --json
+```
+
+Le code de sortie vaut `1` si des données personnelles sont détectées : pratique pour bloquer une CI.
+
+## Deux modes de détection
+
+- **valeurs** : la cellule entière est une donnée personnelle (une colonne d'e-mails, de NIR…) ;
+- **texte libre** : la cellule contient des données personnelles au milieu d'une phrase
+  (commentaires, messages, tickets). Réglable avec `--text-threshold` (5 % des lignes par défaut).
+
+## Ce qui est détecté (v0.2)
+
+| Catégorie | Méthode | Sensibilité |
+|---|---|---|
+| Adresse e-mail | format | standard |
+| Téléphone français | format | standard |
+| Numéro de sécurité sociale (NIR) | format + clé de contrôle | élevée |
+| IBAN | format + modulo 97 | élevée |
+| Nom, prénom, adresse, date de naissance… | indices dans le nom de colonne | standard |
+
+## Feuille de route
+
+- [x] Scan de fichiers CSV et Parquet
+- [x] Détection dans le texte libre (e-mail, téléphone, NIR, IBAN)
+- [ ] Connexion à PostgreSQL
+- [ ] Détection enrichie avec Microsoft Presidio (noms de personnes, adresses)
+- [ ] Génération de fiches de registre (YAML, Markdown, Excel) inspirées du modèle CNIL
+- [ ] Suggestions de finalité, base légale et durée de conservation par un LLM local (Ollama)
+- [ ] GitHub Action et intégration dbt
+
+## Principes
+
+- **Local d'abord** : aucune donnée analysée ne quitte votre machine.
+- **Échantillonnage** : seules les premières lignes sont lues (option `--sample`).
+- **Masquage** : les exemples affichés sont toujours masqués.
+- **Données fictives uniquement** dans ce dépôt.
+
+## Licence
+
+MIT

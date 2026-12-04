@@ -1,0 +1,71 @@
+"""Interface en ligne de commande de Datacteur."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import typer
+from rich.console import Console
+from rich.table import Table
+
+from datacteur import __version__
+from datacteur.scanner import scan_file
+
+app = typer.Typer(
+    help="Datacteur : détecte les données personnelles dans vos données "
+    "et prépare votre registre des traitements.",
+    no_args_is_help=True,
+)
+console = Console()
+
+
+@app.command()
+def scan(
+    path: Path = typer.Argument(..., exists=True, readable=True, help="Fichier CSV ou Parquet à analyser."),
+    sample: int = typer.Option(1000, "--sample", "-n", help="Nombre de lignes analysées."),
+    threshold: float = typer.Option(0.5, "--threshold", "-t", help="Part minimale de valeurs reconnues (0 à 1)."),
+    text_threshold: float = typer.Option(
+        0.05, "--text-threshold", help="Part minimale de lignes de texte libre contenant une donnée (0 à 1)."
+    ),
+    as_json: bool = typer.Option(False, "--json", help="Sortie au format JSON."),
+) -> None:
+    """Analyse un fichier et liste les colonnes contenant des données personnelles."""
+    findings = scan_file(path, sample_size=sample, threshold=threshold, text_threshold=text_threshold)
+
+    if as_json:
+        typer.echo(json.dumps([f.to_dict() for f in findings], ensure_ascii=False, indent=2))
+        raise typer.Exit(code=1 if findings else 0)
+
+    if not findings:
+        console.print(f"[green]Aucune donnée personnelle détectée dans {path.name}.[/green]")
+        raise typer.Exit(code=0)
+
+    table = Table(title=f"Données personnelles détectées dans {path.name}")
+    table.add_column("Colonne", style="bold")
+    table.add_column("Catégorie")
+    table.add_column("Sensibilité")
+    table.add_column("Taux", justify="right")
+    table.add_column("Source")
+    table.add_column("Exemple masqué")
+    for f in findings:
+        color = "red" if f.sensitivity == "élevée" else "yellow"
+        rate = f"{f.match_ratio:.0%}" if f.source != "nom de colonne" else "-"
+        table.add_row(f.column, f.label, f"[{color}]{f.sensitivity}[/{color}]", rate, f.source, f.example)
+    console.print(table)
+    console.print(
+        "[dim]Aide à la conformité uniquement : la qualification finale "
+        "revient au responsable du traitement ou au DPO.[/dim]"
+    )
+    # Code de sortie 1 : utile pour bloquer une CI si des données personnelles sont trouvées.
+    raise typer.Exit(code=1)
+
+
+@app.command()
+def version() -> None:
+    """Affiche la version de Datacteur."""
+    typer.echo(f"datacteur {__version__}")
+
+
+if __name__ == "__main__":
+    app()
