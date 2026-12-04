@@ -39,6 +39,18 @@ datacteur scan examples/clients_demo.csv --json
 
 Le code de sortie vaut `1` si des données personnelles sont détectées : pratique pour bloquer une CI.
 
+## Évaluation
+
+Datacteur se mesure sur des jeux de données annotés (données synthétiques uniquement) :
+
+```bash
+datacteur evaluer data/jeu_annote.parquet --texte unmasked_text --annotations privacy_mask
+```
+
+La commande affiche, par catégorie, la **précision** (part des détections justes)
+et le **rappel** (part des vraies données retrouvées), ainsi que les types de données
+pas encore couverts.
+
 ## Deux modes de détection
 
 - **valeurs** : la cellule entière est une donnée personnelle (une colonne d'e-mails, de NIR…) ;
@@ -59,6 +71,7 @@ Le code de sortie vaut `1` si des données personnelles sont détectées : prati
 
 - [x] Scan de fichiers CSV et Parquet
 - [x] Détection dans le texte libre (e-mail, téléphone, NIR, IBAN)
+- [x] Commande d'évaluation (précision, rappel, F1)
 - [ ] Connexion à PostgreSQL
 - [ ] Détection enrichie avec Microsoft Presidio (noms de personnes, adresses)
 - [ ] Génération de fiches de registre (YAML, Markdown, Excel) inspirées du modèle CNIL

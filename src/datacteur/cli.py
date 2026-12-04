@@ -62,6 +62,50 @@ def scan(
 
 
 @app.command()
+def evaluer(
+    path: Path = typer.Argument(..., exists=True, readable=True, help="Jeu annoté (CSV ou Parquet)."),
+    text_column: str = typer.Option("unmasked_text", "--texte", help="Colonne de texte non masqué."),
+    mask_column: str = typer.Option("privacy_mask", "--annotations", help="Colonne des annotations."),
+    sample: int = typer.Option(5000, "--sample", "-n", help="Nombre de lignes évaluées."),
+) -> None:
+    """Mesure la précision et le rappel de Datacteur sur un jeu de données annoté."""
+    from datacteur.evaluation import evaluate
+    from datacteur.scanner import load_table
+
+    df = load_table(path, sample)
+    for column in (text_column, mask_column):
+        if column not in df.columns:
+            console.print(f"[red]Colonne introuvable : {column}. Colonnes disponibles : {list(df.columns)}[/red]")
+            raise typer.Exit(code=2)
+
+    report = evaluate(df, text_column, mask_column)
+
+    table = Table(title=f"Évaluation sur {report.rows} lignes de {path.name}")
+    table.add_column("Catégorie", style="bold")
+    table.add_column("Trouvées justes", justify="right")
+    table.add_column("Fausses alertes", justify="right")
+    table.add_column("Ratées", justify="right")
+    table.add_column("Précision", justify="right")
+    table.add_column("Rappel", justify="right")
+    table.add_column("F1", justify="right")
+    for category, s in sorted(report.scores.items()):
+        table.add_row(
+            category,
+            str(s.true_positives),
+            str(s.false_positives),
+            str(s.false_negatives),
+            f"{s.precision:.0%}",
+            f"{s.recall:.0%}",
+            f"{s.f1:.0%}",
+        )
+    console.print(table)
+
+    if report.uncovered_labels:
+        top = ", ".join(f"{label} ({n})" for label, n in report.uncovered_labels.most_common(8))
+        console.print(f"[yellow]Pas encore couvert par Datacteur :[/yellow] {top}")
+
+
+@app.command()
 def version() -> None:
     """Affiche la version de Datacteur."""
     typer.echo(f"datacteur {__version__}")
