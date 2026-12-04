@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "datacteur"
-version = "0.6.0"
+version = "0.8.1"
 description = "Détecte les données personnelles dans vos données et prépare votre registre des traitements RGPD."
 readme = "README.md"
 requires-python = ">=3.10"

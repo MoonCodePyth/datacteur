@@ -65,6 +65,12 @@ BASES_LEGALES = [
     "intérêt légitime",
 ]
 
+# Traitements pour lesquels la présence d'un NIR est habituelle (paie, RH, santé…).
+TRAITEMENTS_NIR_HABITUELS = re.compile(
+    r"paie|salari|\brh\b|ressources humaines|personnel|embauche|sant[ée]|mutuelle|pr[ée]voyance|"
+    r"s[ée]curit[ée] sociale|retraite|patient|m[ée]dical"
+)
+
 # Champs remplis par Datacteur : ils sont recalculés à chaque génération.
 CHAMPS_AUTOMATIQUES = ("categories_de_donnees", "sources_analysees", "points_de_vigilance", "mise_a_jour")
 
@@ -94,6 +100,15 @@ def construire_fiche(
                 entree["sensibilite"] = "élevée"
             if f.category in VIGILANCE and VIGILANCE[f.category] not in vigilance:
                 vigilance.append(VIGILANCE[f.category])
+
+    categories_trouvees = {f.category for findings in resultats.values() for f in findings}
+    if "nir" in categories_trouvees and not TRAITEMENTS_NIR_HABITUELS.search(nom.lower()):
+        vigilance.insert(
+            0,
+            f"Minimisation : un NIR dans un traitement « {nom} » est inhabituel. "
+            "Sauf obligation légale précise, ces données ne devraient pas être collectées : "
+            "envisager de supprimer la colonne.",
+        )
 
     return {
         "traitement": nom,
@@ -187,6 +202,32 @@ def vers_markdown(fiche: dict) -> str:
         "## Sources analysées",
         _liste(fiche["sources_analysees"]),
         "",
+    ]
+    ia = fiche.get("suggestions_ia")
+    if ia:
+        lignes += [
+            f"## Suggestions de l'IA ({ia.get('modele', '?')}) — {ia.get('statut', 'à valider')}",
+            "",
+            "*Propositions générées localement, à vérifier puis recopier dans les rubriques ci-dessus.*",
+            "",
+        ]
+        if ia.get("alertes_minimisation"):
+            lignes += ["**⚠️ Alertes de minimisation**", _liste(ia["alertes_minimisation"]), ""]
+        if ia.get("finalites"):
+            lignes.append("**Finalités et bases légales**")
+            for f in ia["finalites"]:
+                justification = f" — {f['justification']}" if f.get("justification") else ""
+                lignes.append(f"- {f['finalite']} → *{f['base_legale']}*{justification}")
+            lignes.append("")
+        for cle, titre in (
+            ("personnes_concernees", "Personnes concernées"),
+            ("destinataires", "Destinataires"),
+            ("durees_de_conservation", "Durées de conservation"),
+            ("mesures_de_securite", "Mesures de sécurité"),
+        ):
+            if cle in ia:
+                lignes += [f"**{titre}**", _liste(ia[cle]), ""]
+    lignes += [
         "---",
         f"*{fiche['genere_par']}.*",
         "",
@@ -199,16 +240,24 @@ def champs_a_completer(fiche: dict) -> list[str]:
     return [champ for champ, valeur in fiche.items() if A_COMPLETER in str(valeur)]
 
 
-def enregistrer(fiche: dict, dossier: Path) -> tuple[Path, Path]:
-    """Écrit la fiche en YAML et en Markdown, en fusionnant avec une fiche existante."""
+def preparer(fiche: dict, dossier: Path) -> tuple[dict, Path, Path]:
+    """Fusionne la fiche avec une version existante éventuelle et renvoie les chemins de sortie."""
     dossier.mkdir(parents=True, exist_ok=True)
     base = slugify(fiche["traitement"])
     chemin_yaml, chemin_md = dossier / f"{base}.yaml", dossier / f"{base}.md"
-
     if chemin_yaml.exists():
         existante = yaml.safe_load(chemin_yaml.read_text(encoding="utf-8")) or {}
         fiche = fusionner(existante, fiche)
+    return fiche, chemin_yaml, chemin_md
 
+
+def ecrire(fiche: dict, chemin_yaml: Path, chemin_md: Path) -> None:
     chemin_yaml.write_text(yaml.safe_dump(fiche, allow_unicode=True, sort_keys=False), encoding="utf-8")
     chemin_md.write_text(vers_markdown(fiche), encoding="utf-8")
+
+
+def enregistrer(fiche: dict, dossier: Path) -> tuple[Path, Path]:
+    """Écrit la fiche en YAML et en Markdown, en fusionnant avec une fiche existante."""
+    fiche, chemin_yaml, chemin_md = preparer(fiche, dossier)
+    ecrire(fiche, chemin_yaml, chemin_md)
     return chemin_yaml, chemin_md

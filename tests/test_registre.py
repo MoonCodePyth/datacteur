@@ -59,3 +59,10 @@ def test_regeneration_conserve_les_champs_completes(tmp_path):
     colonnes = [col for c in apres["categories_de_donnees"] for col in c["colonnes"]]
     assert "clients.csv → tel" in colonnes
     assert A_COMPLETER in str(apres["base_legale"])
+
+
+def test_alerte_minimisation_nir():
+    fiche = construire_fiche("Gestion des clients", RESULTATS)
+    assert fiche["points_de_vigilance"][0].startswith("Minimisation")
+    fiche_paie = construire_fiche("Paie des salariés", RESULTATS)
+    assert not any(v.startswith("Minimisation") for v in fiche_paie["points_de_vigilance"])

@@ -53,6 +53,9 @@ durees_de_conservation: À COMPLÉTER
 mesures_de_securite:
 - À COMPLÉTER
 points_de_vigilance:
+- 'Minimisation : un NIR dans un traitement « Gestion des clients » est inhabituel.
+  Sauf obligation légale précise, ces données ne devraient pas être collectées : envisager
+  de supprimer la colonne.'
 - 'Le NIR ne peut être utilisé que dans les cas prévus par la réglementation (décret
   « cadre NIR ») : vérifier que ce traitement en fait partie.'
 - 'Coordonnées bancaires : accès à restreindre et à tracer.'
@@ -60,3 +63,34 @@ sources_analysees:
 - clients_demo.csv
 genere_par: Datacteur — aide à la conformité, à faire valider par le responsable du
   traitement ou le DPO
+suggestions_ia:
+  finalites:
+  - finalite: Gestion des commandes clients
+    base_legale: contrat
+    justification: Nécessaire pour la fourniture de services ou de produits
+  - finalite: Gestion des factures clients
+    base_legale: contrat
+    justification: Nécessaire pour la fourniture de services ou de produits
+  - finalite: Gestion des paiements clients
+    base_legale: contrat
+    justification: Nécessaire pour la fourniture de services ou de produits
+  alertes_minimisation:
+  - Le NIR ne doit être utilisé que dans les cas prévus par la réglementation (décret
+    « cadre NIR »).
+  - L'accès aux coordonnées bancaires doit être restreint et tracé.
+  personnes_concernees:
+  - Clients
+  - Employés de l'entreprise
+  destinataires:
+  - Services internes de l'entreprise
+  - Prestataires de services (par exemple, fournisseurs de services de paiement)
+  durees_de_conservation: Les coordonnées clients doivent être conservées pendant
+    la durée du contrat et pendant une période de conservation raisonnable suivant
+    la fin du contrat.
+  mesures_de_securite:
+  - Chiffrement des données sensibles
+  - Restriction d'accès aux données sensibles
+  - Audits réguliers de la sécurité des données
+  - Formation des employés à la protection des données
+  modele: mistral
+  statut: À VALIDER par le responsable du traitement ou le DPO

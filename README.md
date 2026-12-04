@@ -55,6 +55,25 @@ datacteur registre examples/clients_demo.csv --nom "Gestion des clients" --respo
   les catégories détectées **sans écraser** ce qui a été complété à la main.
   Versionnez le dossier `registre/` dans Git pour garder l'historique.
 
+### Suggestions par une IA locale (optionnel)
+
+Avec [Ollama](https://ollama.com) installé sur votre machine, Datacteur peut proposer
+finalités, base légale, destinataires, durées de conservation et mesures de sécurité :
+
+```bash
+ollama pull mistral
+datacteur registre examples/clients_demo.csv --nom "Gestion des clients" --ia
+```
+
+- **Rien ne quitte votre machine** : le modèle tourne en local.
+- **Aucune donnée personnelle n'est envoyée au modèle**, seulement le nom du traitement,
+  les catégories de données et les noms de colonnes.
+- Les propositions sont rangées dans une section « Suggestions de l'IA » **à valider** :
+  elles ne remplacent jamais une rubrique de la fiche. Une base légale inventée par le
+  modèle (hors des six bases du RGPD) est automatiquement écartée.
+- La base légale est proposée **finalité par finalité**, et le modèle signale les données
+  qui ne semblent pas nécessaires (**alertes de minimisation**, article 5 du RGPD).
+
 ## Évaluation
 
 Datacteur se mesure sur des jeux de données annotés (données synthétiques uniquement) :
@@ -100,7 +119,7 @@ pas encore couverts.
 - [ ] Détection enrichie avec Microsoft Presidio (noms de personnes, adresses)
 - [x] Génération de fiches de registre (YAML, Markdown) inspirées du modèle CNIL
 - [ ] Export Excel des fiches de registre
-- [ ] Suggestions de finalité, base légale et durée de conservation par un LLM local (Ollama)
+- [x] Suggestions de finalité, base légale et durée de conservation par un LLM local (Ollama)
 - [ ] GitHub Action et intégration dbt
 
 ## Principes

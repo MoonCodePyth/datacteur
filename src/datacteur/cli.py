@@ -113,13 +113,27 @@ def registre(
     responsable: str = typer.Option("À COMPLÉTER", "--responsable", help="Nom et coordonnées du responsable."),
     dpo: str = typer.Option("À COMPLÉTER", "--dpo", help="Coordonnées du DPO, le cas échéant."),
     sample: int = typer.Option(1000, "--sample", "-n", help="Nombre de lignes analysées par fichier."),
+    ia: bool = typer.Option(False, "--ia", help="Demande des suggestions à un LLM local (Ollama)."),
+    modele: str = typer.Option("mistral", "--modele", help="Modèle Ollama à utiliser."),
+    hote: str = typer.Option("http://localhost:11434", "--hote", help="Adresse du serveur Ollama."),
 ) -> None:
     """Génère ou met à jour la fiche de registre (article 30 du RGPD) d'un traitement."""
-    from datacteur.registre import champs_a_completer, construire_fiche, enregistrer
+    from datacteur.registre import champs_a_completer, construire_fiche, ecrire, preparer
 
     resultats = {str(p): scan_file(p, sample_size=sample) for p in paths}
     fiche = construire_fiche(nom, resultats, responsable=responsable, dpo=dpo)
-    chemin_yaml, chemin_md = enregistrer(fiche, sortie)
+    fiche, chemin_yaml, chemin_md = preparer(fiche, sortie)
+
+    if ia:
+        from datacteur.ia import ErreurIA, suggerer
+
+        with console.status(f"Le modèle « {modele} » réfléchit (aucune donnée personnelle ne lui est envoyée)…"):
+            try:
+                fiche["suggestions_ia"] = suggerer(fiche, modele=modele, hote=hote)
+            except ErreurIA as err:
+                console.print(f"[red]Suggestions IA impossibles :[/red] {err}")
+
+    ecrire(fiche, chemin_yaml, chemin_md)
 
     nb = sum(len(c["colonnes"]) for c in fiche["categories_de_donnees"])
     console.print(f"[green]Fiche « {nom} » enregistrée[/green] : {chemin_yaml} et {chemin_md}")
@@ -130,6 +144,8 @@ def registre(
     a_completer = champs_a_completer(yaml.safe_load(chemin_yaml.read_text(encoding="utf-8")))
     if a_completer:
         console.print(f"[yellow]Encore à compléter dans {chemin_yaml.name} :[/yellow] {', '.join(a_completer)}")
+    if fiche.get("suggestions_ia"):
+        console.print(f"[cyan]Suggestions de l'IA ajoutées en fin de fiche : à valider dans {chemin_md.name}.[/cyan]")
 
 
 @app.command()
