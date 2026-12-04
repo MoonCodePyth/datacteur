@@ -106,6 +106,33 @@ def evaluer(
 
 
 @app.command()
+def registre(
+    paths: list[Path] = typer.Argument(..., exists=True, readable=True, help="Fichiers CSV ou Parquet du traitement."),
+    nom: str = typer.Option(..., "--nom", help="Nom du traitement, ex. « Gestion des clients »."),
+    sortie: Path = typer.Option(Path("registre"), "--sortie", "-o", help="Dossier des fiches."),
+    responsable: str = typer.Option("À COMPLÉTER", "--responsable", help="Nom et coordonnées du responsable."),
+    dpo: str = typer.Option("À COMPLÉTER", "--dpo", help="Coordonnées du DPO, le cas échéant."),
+    sample: int = typer.Option(1000, "--sample", "-n", help="Nombre de lignes analysées par fichier."),
+) -> None:
+    """Génère ou met à jour la fiche de registre (article 30 du RGPD) d'un traitement."""
+    from datacteur.registre import champs_a_completer, construire_fiche, enregistrer
+
+    resultats = {str(p): scan_file(p, sample_size=sample) for p in paths}
+    fiche = construire_fiche(nom, resultats, responsable=responsable, dpo=dpo)
+    chemin_yaml, chemin_md = enregistrer(fiche, sortie)
+
+    nb = sum(len(c["colonnes"]) for c in fiche["categories_de_donnees"])
+    console.print(f"[green]Fiche « {nom} » enregistrée[/green] : {chemin_yaml} et {chemin_md}")
+    console.print(f"{nb} colonne(s) contenant des données personnelles documentée(s).")
+
+    import yaml
+
+    a_completer = champs_a_completer(yaml.safe_load(chemin_yaml.read_text(encoding="utf-8")))
+    if a_completer:
+        console.print(f"[yellow]Encore à compléter dans {chemin_yaml.name} :[/yellow] {', '.join(a_completer)}")
+
+
+@app.command()
 def version() -> None:
     """Affiche la version de Datacteur."""
     typer.echo(f"datacteur {__version__}")

@@ -1,0 +1,62 @@
+traitement: Gestion des clients
+creation: '2026-12-04'
+mise_a_jour: '2026-12-04'
+responsable_du_traitement: À COMPLÉTER
+delegue_a_la_protection_des_donnees: À COMPLÉTER
+finalites:
+- Gestion des commandes clients
+base_legale:
+  valeur: À COMPLÉTER
+  choix_possibles:
+  - consentement
+  - contrat
+  - obligation légale
+  - sauvegarde des intérêts vitaux
+  - mission d'intérêt public
+  - intérêt légitime
+personnes_concernees:
+- À COMPLÉTER (ex. clients, salariés, prospects)
+categories_de_donnees:
+- categorie: Coordonnées (e-mail, téléphone)
+  donnees:
+  - Adresse e-mail
+  - Numéro de téléphone
+  colonnes:
+  - clients_demo.csv → email
+  - clients_demo.csv → telephone
+  sensibilite: standard
+- categorie: Informations d'ordre économique et financier
+  donnees:
+  - Coordonnées bancaires (IBAN)
+  colonnes:
+  - clients_demo.csv → iban
+  sensibilite: élevée
+- categorie: Numéro de sécurité sociale (NIR)
+  donnees:
+  - Numéro de sécurité sociale (NIR)
+  colonnes:
+  - clients_demo.csv → num_secu
+  sensibilite: élevée
+- categorie: État civil, identité, données d'identification
+  donnees:
+  - Adresse postale
+  - Nom, prénom
+  colonnes:
+  - clients_demo.csv → nom
+  - clients_demo.csv → prenom
+  - clients_demo.csv → ville
+  sensibilite: standard
+destinataires:
+- À COMPLÉTER
+transferts_hors_ue: À COMPLÉTER (oui / non, pays, garanties)
+durees_de_conservation: À COMPLÉTER
+mesures_de_securite:
+- À COMPLÉTER
+points_de_vigilance:
+- 'Le NIR ne peut être utilisé que dans les cas prévus par la réglementation (décret
+  « cadre NIR ») : vérifier que ce traitement en fait partie.'
+- 'Coordonnées bancaires : accès à restreindre et à tracer.'
+sources_analysees:
+- clients_demo.csv
+genere_par: Datacteur — aide à la conformité, à faire valider par le responsable du
+  traitement ou le DPO

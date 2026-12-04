@@ -39,6 +39,22 @@ datacteur scan examples/clients_demo.csv --json
 
 Le code de sortie vaut `1` si des données personnelles sont détectées : pratique pour bloquer une CI.
 
+## Registre des traitements
+
+Datacteur pré-remplit la fiche de registre d'un traitement (article 30 du RGPD), en YAML et en Markdown :
+
+```bash
+datacteur registre examples/clients_demo.csv --nom "Gestion des clients" --responsable "Ma Société, 1 rue Exemple, Bordeaux"
+```
+
+- **Rempli automatiquement** : catégories de données personnelles (inspirées du modèle CNIL),
+  colonnes concernées, niveau de sensibilité, points de vigilance (NIR, coordonnées bancaires…).
+- **Laissé « À COMPLÉTER »** : finalités, base légale, personnes concernées, destinataires,
+  transferts hors UE, durées de conservation, mesures de sécurité.
+- **Registre vivant** : relancer la commande après une évolution des données met à jour
+  les catégories détectées **sans écraser** ce qui a été complété à la main.
+  Versionnez le dossier `registre/` dans Git pour garder l'historique.
+
 ## Évaluation
 
 Datacteur se mesure sur des jeux de données annotés (données synthétiques uniquement) :
@@ -82,7 +98,8 @@ pas encore couverts.
 - [x] Cartes bancaires, IMEI et téléphones internationaux
 - [ ] Connexion à PostgreSQL
 - [ ] Détection enrichie avec Microsoft Presidio (noms de personnes, adresses)
-- [ ] Génération de fiches de registre (YAML, Markdown, Excel) inspirées du modèle CNIL
+- [x] Génération de fiches de registre (YAML, Markdown) inspirées du modèle CNIL
+- [ ] Export Excel des fiches de registre
 - [ ] Suggestions de finalité, base légale et durée de conservation par un LLM local (Ollama)
 - [ ] GitHub Action et intégration dbt
 
