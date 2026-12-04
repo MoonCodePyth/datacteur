@@ -41,6 +41,23 @@ datacteur scan examples/clients_demo.csv --json
 
 Le code de sortie vaut `1` si des données personnelles sont détectées : pratique pour bloquer une CI.
 
+## Scanner une base de données
+
+```bash
+# SQLite : aucune dépendance supplémentaire
+datacteur scan-db sqlite:///examples/boutique_demo.db
+
+# PostgreSQL (et autres moteurs) : via SQLAlchemy
+pip install -e ".[db]"
+datacteur scan-db "postgresql+psycopg://utilisateur@localhost:5432/ma_base" --schema public --tables clients,commandes
+```
+
+- **Lecture seule** et **échantillon** de lignes par table (`--sample`, 1 000 par défaut).
+- L'URL de connexion, qui peut contenir un mot de passe, **n'est jamais affichée** ni écrite dans le registre :
+  seul le nom de la base apparaît. Préférez un fichier `~/.pgpass` à un mot de passe dans l'URL.
+- Une base peut alimenter directement le registre :
+  `datacteur registre --db sqlite:///examples/boutique_demo.db --nom "Gestion des clients"`.
+
 ## Registre des traitements
 
 Datacteur pré-remplit la fiche de registre d'un traitement (article 30 du RGPD), en YAML et en Markdown :
@@ -125,6 +142,7 @@ Mesurés sur le jeu synthétique [TypicaAI/pii-masking-60k_fr](https://huggingfa
 | IMEI | 100 % | 96 % | 98 % | 15 chiffres + Luhn |
 | Téléphone | 86 % | 32 % | 47 % | libphonenumber |
 | Nom de personne | 56 % | 66 % | 60 % | Presidio + spaCy `fr_core_news_md`, nettoyé |
+| Mot de passe | 90 % | 85 % | 87 % | contexte + complexité, noms d'utilisateur et montants exclus |
 | Lieu | 42 % | 67 % | 52 % | Presidio + spaCy `fr_core_news_md`, nettoyé |
 | Carte bancaire | 33 % | 8 % | 14 % | Luhn (voir limite ci-dessous) |
 
@@ -176,7 +194,7 @@ spaCy français. Sans ces paquets, ces deux détecteurs sont simplement désacti
 - [x] Détection dans le texte libre (e-mail, téléphone, NIR, IBAN)
 - [x] Commande d'évaluation (précision, rappel, F1)
 - [x] Cartes bancaires, IMEI et téléphones internationaux
-- [ ] Connexion à PostgreSQL
+- [x] Scan de bases de données (SQLite natif, PostgreSQL et autres via SQLAlchemy)
 - [x] Détection enrichie avec Microsoft Presidio (noms de personnes, lieux), en option
 - [x] Génération de fiches de registre (YAML, Markdown) inspirées du modèle CNIL
 - [x] Export Excel des fiches de registre

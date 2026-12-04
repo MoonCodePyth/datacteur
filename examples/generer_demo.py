@@ -9,6 +9,7 @@ Usage : python examples/generer_demo.py
 
 import csv
 import random
+import sqlite3
 from pathlib import Path
 
 PRENOMS = ["Jeanne", "Paul", "Inès", "Hugo", "Léa", "Malik", "Chloé", "Tom", "Sarah", "Yanis"]
@@ -17,7 +18,9 @@ VILLES = ["Bordeaux", "Lyon", "Lille", "Nantes", "Marseille"]
 
 
 def nir_fictif(rng: random.Random) -> str:
-    body = f"{rng.choice([1, 2])}{rng.randint(50, 99):02d}{rng.randint(1, 12):02d}99{rng.randint(1, 999):03d}{rng.randint(1, 999):03d}"
+    sexe, annee, mois = rng.choice([1, 2]), rng.randint(50, 99), rng.randint(1, 12)
+    commune, ordre = rng.randint(1, 999), rng.randint(1, 999)
+    body = f"{sexe}{annee:02d}{mois:02d}99{commune:03d}{ordre:03d}"
     return f"{body}{97 - int(body) % 97:02d}"
 
 
@@ -48,6 +51,18 @@ def main() -> None:
                 f"{rng.uniform(5, 300):.2f}",
             ])
     print(f"Jeu de démonstration écrit dans {out}")
+
+    # Même jeu dans une petite base SQLite, avec une table sans données personnelles.
+    base = Path(__file__).parent / "boutique_demo.db"
+    base.unlink(missing_ok=True)
+    with out.open(encoding="utf-8") as f, sqlite3.connect(base) as c:
+        lignes = list(csv.reader(f))
+        colonnes = ", ".join(f'"{nom}" TEXT' for nom in lignes[0])
+        c.execute(f"CREATE TABLE clients ({colonnes})")
+        c.executemany(f"INSERT INTO clients VALUES ({', '.join('?' * len(lignes[0]))})", lignes[1:])
+        c.execute("CREATE TABLE produits (id INTEGER, libelle TEXT, prix REAL)")
+        c.executemany("INSERT INTO produits VALUES (?, ?, ?)", [(1, "Chaise", 49.9), (2, "Table", 189.0)])
+    print(f"Base de démonstration écrite dans {base}")
 
 
 if __name__ == "__main__":

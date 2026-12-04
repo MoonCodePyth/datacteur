@@ -61,6 +61,50 @@ def scan(
     raise typer.Exit(code=1)
 
 
+@app.command("scan-db")
+def scan_db(
+    url: str = typer.Argument(..., help="URL de la base, ex. sqlite:///clients.db ou postgresql+psycopg://user@hote/base"),
+    schema: str = typer.Option(None, "--schema", help="Schéma (PostgreSQL), ex. public."),
+    tables: str = typer.Option(None, "--tables", help="Tables à analyser, séparées par des virgules."),
+    sample: int = typer.Option(1000, "--sample", "-n", help="Nombre de lignes lues par table."),
+    as_json: bool = typer.Option(False, "--json", help="Sortie au format JSON."),
+) -> None:
+    """Analyse les tables d'une base de données (lecture seule, échantillon de lignes)."""
+    from datacteur.base_de_donnees import nom_affichable, scan_database
+
+    liste = [t.strip() for t in tables.split(",")] if tables else None
+    try:
+        resultats = scan_database(url, schema=schema, tables=liste, echantillon=sample)
+    except Exception as err:  # message lisible, sans jamais afficher l'URL (mot de passe possible)
+        erreur = type(err).__name__
+        console.print(f"[red]Connexion ou lecture impossible ({erreur}).[/red] Vérifiez l'URL et les droits.")
+        raise typer.Exit(code=2)
+
+    total = sum(len(f) for f in resultats.values())
+    if as_json:
+        sortie = {source: [f.to_dict() for f in findings] for source, findings in resultats.items()}
+        typer.echo(json.dumps(sortie, ensure_ascii=False, indent=2))
+        raise typer.Exit(code=1 if total else 0)
+
+    base = nom_affichable(url)
+    if not total:
+        console.print(f"[green]Aucune donnée personnelle détectée dans {len(resultats)} table(s) de {base}.[/green]")
+        raise typer.Exit(code=0)
+
+    table = Table(title=f"Données personnelles détectées dans la base {base}")
+    for nom in ("Table", "Colonne", "Catégorie", "Sensibilité", "Taux", "Source"):
+        table.add_column(nom)
+    for source, findings in resultats.items():
+        for f in findings:
+            color = "red" if f.sensitivity == "élevée" else "yellow"
+            rate = f"{f.match_ratio:.0%}" if f.source != "nom de colonne" else "-"
+            table.add_row(source.split(".", 1)[-1], f.column, f.label, f"[{color}]{f.sensitivity}[/{color}]", rate,
+                          f.source)
+    console.print(table)
+    console.print(f"{total} colonne(s) concernée(s) sur {len(resultats)} table(s) analysée(s).")
+    raise typer.Exit(code=1)
+
+
 @app.command()
 def evaluer(
     path: Path = typer.Argument(..., exists=True, readable=True, help="Jeu annoté (CSV ou Parquet)."),
@@ -107,7 +151,7 @@ def evaluer(
 
 @app.command()
 def registre(
-    paths: list[Path] = typer.Argument(..., exists=True, readable=True, help="Fichiers CSV ou Parquet du traitement."),
+    paths: list[Path] = typer.Argument(None, exists=True, readable=True, help="Fichiers CSV ou Parquet du traitement."),
     nom: str = typer.Option(..., "--nom", help="Nom du traitement, ex. « Gestion des clients »."),
     sortie: Path = typer.Option(Path("registre"), "--sortie", "-o", help="Dossier des fiches."),
     responsable: str = typer.Option("À COMPLÉTER", "--responsable", help="Nom et coordonnées du responsable."),
@@ -116,11 +160,26 @@ def registre(
     ia: bool = typer.Option(False, "--ia", help="Demande des suggestions à un LLM local (Ollama)."),
     modele: str = typer.Option("mistral-nemo", "--modele", help="Modèle Ollama à utiliser."),
     hote: str = typer.Option("http://localhost:11434", "--hote", help="Adresse du serveur Ollama."),
+    db: str = typer.Option(None, "--db", help="URL d'une base de données à inclure dans le traitement."),
+    schema: str = typer.Option(None, "--schema", help="Schéma de la base (PostgreSQL)."),
+    tables: str = typer.Option(None, "--tables", help="Tables de la base, séparées par des virgules."),
 ) -> None:
     """Génère ou met à jour la fiche de registre (article 30 du RGPD) d'un traitement."""
     from datacteur.registre import champs_a_completer, construire_fiche, ecrire, preparer
 
-    resultats = {str(p): scan_file(p, sample_size=sample) for p in paths}
+    if not paths and not db:
+        console.print("[red]Indiquez au moins un fichier ou une base (--db).[/red]")
+        raise typer.Exit(code=2)
+    resultats = {str(p): scan_file(p, sample_size=sample) for p in paths or []}
+    if db:
+        from datacteur.base_de_donnees import scan_database
+
+        liste = [t.strip() for t in tables.split(",")] if tables else None
+        try:
+            resultats.update(scan_database(db, schema=schema, tables=liste, echantillon=sample))
+        except Exception as err:
+            console.print(f"[red]Lecture de la base impossible ({type(err).__name__}).[/red]")
+            raise typer.Exit(code=2)
     fiche = construire_fiche(nom, resultats, responsable=responsable, dpo=dpo)
     fiche, chemin_yaml, chemin_md = preparer(fiche, sortie)
 
