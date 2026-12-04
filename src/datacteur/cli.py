@@ -98,8 +98,8 @@ def scan_db(
         for f in findings:
             color = "red" if f.sensitivity == "élevée" else "yellow"
             rate = f"{f.match_ratio:.0%}" if f.source != "nom de colonne" else "-"
-            table.add_row(source.split(".", 1)[-1], f.column, f.label, f"[{color}]{f.sensitivity}[/{color}]", rate,
-                          f.source)
+            sensibilite = f"[{color}]{f.sensitivity}[/{color}]"
+            table.add_row(source.removeprefix(f"{base}."), f.column, f.label, sensibilite, rate, f.source)
     console.print(table)
     console.print(f"{total} colonne(s) concernée(s) sur {len(resultats)} table(s) analysée(s).")
     raise typer.Exit(code=1)

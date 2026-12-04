@@ -18,7 +18,7 @@ from pathlib import Path
 
 import yaml
 
-from datacteur.scanner import Finding
+from datacteur.scanner import LIBELLE_INDICE, Finding
 
 A_COMPLETER = "À COMPLÉTER"
 
@@ -44,20 +44,6 @@ VIGILANCE: dict[str, str] = {
     "iban": "Coordonnées bancaires : accès à restreindre et à tracer.",
     "mot_de_passe": "Mots de passe en clair : ne jamais les stocker ni les transmettre ainsi ; "
     "utiliser un hachage adapté (bcrypt, Argon2) et les retirer des exports.",
-}
-
-# Libellés lisibles pour les colonnes repérées par leur seul nom.
-LIBELLE_INDICE: dict[str, str] = {
-    "identite": "Nom, prénom",
-    "adresse": "Adresse postale",
-    "naissance": "Date de naissance",
-    "email": "Adresse e-mail",
-    "telephone": "Numéro de téléphone",
-    "nir": "Numéro de sécurité sociale (NIR)",
-    "iban": "Coordonnées bancaires (IBAN)",
-    "carte_bancaire": "Numéro de carte bancaire",
-    "imei": "Identifiant de téléphone (IMEI)",
-    "mot_de_passe": "Mot de passe",
 }
 
 BASES_LEGALES = [

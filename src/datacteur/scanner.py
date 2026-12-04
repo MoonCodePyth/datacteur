@@ -17,6 +17,20 @@ import pandas as pd
 
 from datacteur.detectors import DETECTORS, column_hint
 
+# Libellés lisibles pour les colonnes repérées par leur seul nom.
+LIBELLE_INDICE: dict[str, str] = {
+    "identite": "Nom, prénom",
+    "adresse": "Adresse postale",
+    "naissance": "Date de naissance",
+    "email": "Adresse e-mail",
+    "telephone": "Numéro de téléphone",
+    "nir": "Numéro de sécurité sociale (NIR)",
+    "iban": "Coordonnées bancaires (IBAN)",
+    "carte_bancaire": "Numéro de carte bancaire",
+    "imei": "Identifiant de téléphone (IMEI)",
+    "mot_de_passe": "Mot de passe",
+}
+
 # Une colonne est considérée comme du texte libre si la longueur médiane
 # de ses valeurs dépasse ce seuil (en caractères).
 FREE_TEXT_MIN_MEDIAN_LENGTH = 30
@@ -126,8 +140,8 @@ def scan_dataframe(df: pd.DataFrame, threshold: float = 0.5, text_threshold: flo
                 Finding(
                     column=column,
                     category=hint,
-                    label=f"Indice dans le nom de colonne ({hint})",
-                    sensitivity="élevée" if hint in ("nir", "iban") else "standard",
+                    label=f"{LIBELLE_INDICE.get(hint, hint)} (d'après le nom)",
+                    sensitivity="élevée" if hint in ("nir", "iban", "carte_bancaire", "mot_de_passe") else "standard",
                     match_ratio=0.0,
                     source="nom de colonne",
                     example=mask(values.iloc[0]) if len(values) else "",
