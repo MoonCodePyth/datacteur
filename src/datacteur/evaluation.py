@@ -50,6 +50,13 @@ LABEL_TO_CATEGORY: dict[str, str] = {
 # alors que le jeu annote séparément FIRSTNAME « Jeanne » et LASTNAME « Dupont ».
 CATEGORIES_MOT_A_MOT = {"personne", "lieu"}
 
+# Étiquettes « neutres » : des morceaux d'adresse ou de civilité qui accompagnent souvent un
+# nom ou un lieu. Les trouver n'est pas une erreur, les rater non plus.
+ETIQUETTES_NEUTRES: dict[str, set[str]] = {
+    "lieu": {"BUILDINGNUMBER", "SECONDARYADDRESS", "ORDINALDIRECTION", "ZIPCODE", "NEARBYGPSCOORDINATE"},
+    "personne": {"PREFIX"},
+}
+
 _LABEL_KEY_RE = re.compile(r"^\[?([A-Z_]+?)(?:_\d+)?\]?$")
 
 
@@ -124,18 +131,22 @@ def evaluate(df: pd.DataFrame, text_column: str, mask_column: str) -> Evaluation
 
     for text, raw_mask in zip(df[text_column].astype(str), df[mask_column]):
         expected: dict[str, set[str]] = {category: set() for category in covered}
+        neutral: dict[str, set[str]] = {category: set() for category in covered}
         for label, value in parse_annotations(raw_mask):
             category = LABEL_TO_CATEGORY.get(label)
+            for cat, labels in ETIQUETTES_NEUTRES.items():
+                if label in labels and cat in covered:
+                    neutral[cat] |= _unites([value], cat)
             if category in covered:
                 expected[category] |= _unites([value], category)
-            else:
+            elif not any(label in ETIQUETTES_NEUTRES.get(cat, set()) for cat in covered):
                 uncovered[label] += 1
 
         for category in covered:
             found = _unites(detectors[category].find_in_text(text), category)
             score = scores[category]
             score.true_positives += len(found & expected[category])
-            score.false_positives += len(found - expected[category])
+            score.false_positives += len(found - expected[category] - neutral[category])
             score.false_negatives += len(expected[category] - found)
 
     return EvaluationReport(rows=len(df), scores=scores, uncovered_labels=uncovered)

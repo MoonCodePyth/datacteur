@@ -111,6 +111,10 @@ La commande affiche, par catégorie, la **précision** (part des détections jus
 et le **rappel** (part des vraies données retrouvées), ainsi que les types de données
 pas encore couverts.
 
+Pour les noms et les lieux (option `nlp`), la comparaison se fait mot à mot. Les morceaux
+d'adresse (numéro de rue, complément, direction, code postal) et les civilités sont
+« neutres » : les trouver ou les rater n'est pas compté comme une erreur.
+
 > **Limite connue des données synthétiques.** Dans le jeu TypicaAI/pii-masking-60k_fr, seuls
 > 10 % des numéros de carte annotés respectent la clé de Luhn : les autres sont des suites de
 > chiffres aléatoires qu'aucune vraie carte ne peut avoir. Datacteur conserve volontairement
