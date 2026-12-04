@@ -4,13 +4,27 @@ build-backend = "hatchling.build"
 
 [project]
 name = "datacteur"
-version = "0.15.1"
+version = "0.16.0"
 description = "Détecte les données personnelles dans vos données et prépare votre registre des traitements RGPD."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-authors = [{ name = "Mathis", email = "" }]
+authors = [{ name = "Mathis (MoonCodePyth)" }]
 keywords = ["rgpd", "gdpr", "pii", "data-engineering", "cnil", "privacy"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Legal Industry",
+    "Natural Language :: French",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+    "Topic :: Database",
+]
 dependencies = [
     "pandas>=2.0",
     "pyarrow>=15.0",
@@ -26,11 +40,19 @@ dev = ["pytest>=8.0", "ruff>=0.5"]
 nlp = ["presidio-analyzer>=2.2", "spacy>=3.7"]
 db = ["sqlalchemy>=2.0", "psycopg[binary]>=3.1"]
 
+[project.urls]
+Homepage = "https://github.com/MoonCodePyth/datacteur"
+Repository = "https://github.com/MoonCodePyth/datacteur"
+Issues = "https://github.com/MoonCodePyth/datacteur/issues"
+
 [project.scripts]
 datacteur = "datacteur.cli:app"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/datacteur"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/datacteur", "tests", "README.md", "LICENSE", "pyproject.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,42 @@
+name: Publication sur PyPI
+
+# Se déclenche quand une version est publiée sur GitHub (onglet Releases).
+on:
+  release:
+    types: [published]
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests avant publication
+        run: |
+          pip install -e ".[dev]"
+          ruff check src tests
+          pytest -q
+      - name: Construction du paquet
+        run: |
+          pip install build twine
+          python -m build
+          twine check dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paquet
+          path: dist/
+
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write  # « Trusted Publishing » : aucun mot de passe ni jeton PyPI stocké sur GitHub
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: paquet
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

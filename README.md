@@ -20,6 +20,13 @@ contenant des données personnelles, avec une attention particulière aux format
 ## Installation
 
 ```bash
+pip install datacteur                 # version de base
+pip install "datacteur[nlp,db]"       # + noms/lieux (Presidio) et PostgreSQL
+```
+
+Pour contribuer, depuis les sources :
+
+```bash
 git clone https://github.com/MoonCodePyth/datacteur.git
 cd datacteur
 python3 -m venv .venv && source .venv/bin/activate
@@ -200,6 +207,7 @@ spaCy français. Sans ces paquets, ces deux détecteurs sont simplement désacti
 - [x] Export Excel des fiches de registre
 - [x] Suggestions de finalité, base légale et durée de conservation par un LLM local (Ollama)
 - [x] Intégration continue (GitHub Actions : ruff + pytest)
+- [x] Publication automatique sur PyPI (GitHub Release → Trusted Publishing)
 - [ ] GitHub Action de scan et intégration dbt
 
 ## Principes
