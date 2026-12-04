@@ -196,6 +196,25 @@ DETECTORS: list[Detector] = [
     Detector("imei", "Identifiant de téléphone (IMEI)", "standard", is_imei, finder=find_imeis),
 ]
 
+
+def _ajouter_detecteurs_nlp() -> None:
+    """Ajoute les détecteurs de personnes et de lieux si Presidio est installé (texte libre uniquement)."""
+    from datacteur.nlp import presidio_disponible, trouver_entites
+
+    if not presidio_disponible():
+        return
+    DETECTORS.extend(
+        [
+            Detector("personne", "Nom de personne", "standard", lambda _v: False,
+                     finder=lambda texte: trouver_entites(texte, "PERSON")),
+            Detector("lieu", "Lieu ou adresse", "standard", lambda _v: False,
+                     finder=lambda texte: trouver_entites(texte, "LOCATION")),
+        ]
+    )
+
+
+_ajouter_detecteurs_nlp()
+
 # --- Indices dans les noms de colonnes ---------------------------------------
 # Un nom de colonne évocateur suffit à signaler une colonne, même si les
 # valeurs ne correspondent à aucun format (ex. : nom, prénom, adresse).

@@ -40,4 +40,5 @@ def test_evaluate_scores():
     phone = report.scores["telephone"]
     assert phone.false_negatives == 1 and phone.recall == 0.0
 
-    assert report.uncovered_labels["FIRSTNAME"] == 2
+    if "personne" not in report.scores:  # sans Presidio, les prénoms ne sont pas couverts
+        assert report.uncovered_labels["FIRSTNAME"] == 2

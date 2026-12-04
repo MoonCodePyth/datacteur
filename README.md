@@ -116,6 +116,17 @@ pas encore couverts.
 > chiffres aléatoires qu'aucune vraie carte ne peut avoir. Datacteur conserve volontairement
 > la vérification de Luhn, indispensable pour éviter les fausses alertes sur des données réelles.
 
+## Option : noms de personnes et lieux (Presidio)
+
+```bash
+pip install -e ".[nlp]"
+python -m spacy download fr_core_news_md
+```
+
+Une fois installés, Datacteur détecte aussi les **noms de personnes** et les **lieux** dans le
+texte libre, grâce à [Microsoft Presidio](https://github.com/microsoft/presidio) et à un modèle
+spaCy français. Sans ces paquets, ces deux détecteurs sont simplement désactivés.
+
 ## Deux modes de détection
 
 - **valeurs** : la cellule entière est une donnée personnelle (une colonne d'e-mails, de NIR…) ;
@@ -141,7 +152,7 @@ pas encore couverts.
 - [x] Commande d'évaluation (précision, rappel, F1)
 - [x] Cartes bancaires, IMEI et téléphones internationaux
 - [ ] Connexion à PostgreSQL
-- [ ] Détection enrichie avec Microsoft Presidio (noms de personnes, adresses)
+- [x] Détection enrichie avec Microsoft Presidio (noms de personnes, lieux), en option
 - [x] Génération de fiches de registre (YAML, Markdown) inspirées du modèle CNIL
 - [x] Export Excel des fiches de registre
 - [x] Suggestions de finalité, base légale et durée de conservation par un LLM local (Ollama)

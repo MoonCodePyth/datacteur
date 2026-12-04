@@ -37,7 +37,18 @@ LABEL_TO_CATEGORY: dict[str, str] = {
     "CREDIT_CARD": "carte_bancaire",
     "PHONEIMEI": "imei",
     "IMEI": "imei",
+    "FIRSTNAME": "personne",
+    "LASTNAME": "personne",
+    "MIDDLENAME": "personne",
+    "CITY": "lieu",
+    "STREET": "lieu",
+    "STATE": "lieu",
+    "COUNTY": "lieu",
 }
+
+# Pour les noms et les lieux, on compare mot à mot : Presidio renvoie « Jeanne Dupont »
+# alors que le jeu annote séparément FIRSTNAME « Jeanne » et LASTNAME « Dupont ».
+CATEGORIES_MOT_A_MOT = {"personne", "lieu"}
 
 _LABEL_KEY_RE = re.compile(r"^\[?([A-Z_]+?)(?:_\d+)?\]?$")
 
@@ -99,9 +110,15 @@ def parse_annotations(raw) -> list[tuple[str, str]]:
     return pairs
 
 
+def _unites(valeurs, category: str) -> set[str]:
+    if category in CATEGORIES_MOT_A_MOT:
+        return {_normalize(mot) for v in valeurs for mot in str(v).split() if _normalize(mot)}
+    return {_normalize(v) for v in valeurs}
+
+
 def evaluate(df: pd.DataFrame, text_column: str, mask_column: str) -> EvaluationReport:
     detectors = {d.category: d for d in DETECTORS}
-    covered = set(LABEL_TO_CATEGORY.values())
+    covered = {c for c in LABEL_TO_CATEGORY.values() if c in detectors}
     scores = {category: CategoryScore() for category in covered}
     uncovered: Counter = Counter()
 
@@ -109,13 +126,13 @@ def evaluate(df: pd.DataFrame, text_column: str, mask_column: str) -> Evaluation
         expected: dict[str, set[str]] = {category: set() for category in covered}
         for label, value in parse_annotations(raw_mask):
             category = LABEL_TO_CATEGORY.get(label)
-            if category:
-                expected[category].add(_normalize(value))
+            if category in covered:
+                expected[category] |= _unites([value], category)
             else:
                 uncovered[label] += 1
 
         for category in covered:
-            found = {_normalize(v) for v in detectors[category].find_in_text(text)}
+            found = _unites(detectors[category].find_in_text(text), category)
             score = scores[category]
             score.true_positives += len(found & expected[category])
             score.false_positives += len(found - expected[category])
