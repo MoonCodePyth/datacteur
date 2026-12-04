@@ -37,6 +37,7 @@ LABEL_TO_CATEGORY: dict[str, str] = {
     "CREDIT_CARD": "carte_bancaire",
     "PHONEIMEI": "imei",
     "IMEI": "imei",
+    "PASSWORD": "mot_de_passe",
     "FIRSTNAME": "personne",
     "LASTNAME": "personne",
     "MIDDLENAME": "personne",

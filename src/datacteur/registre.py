@@ -33,6 +33,7 @@ CATEGORIE_CNIL: dict[str, str] = {
     "carte_bancaire": "Informations d'ordre économique et financier",
     "nir": "Numéro de sécurité sociale (NIR)",
     "imei": "Données de connexion et identifiants techniques",
+    "mot_de_passe": "Données de connexion et identifiants techniques",
 }
 
 VIGILANCE: dict[str, str] = {
@@ -41,6 +42,8 @@ VIGILANCE: dict[str, str] = {
     "carte_bancaire": "Numéros de carte bancaire : limiter la conservation au strict nécessaire "
     "et ne jamais conserver le cryptogramme visuel.",
     "iban": "Coordonnées bancaires : accès à restreindre et à tracer.",
+    "mot_de_passe": "Mots de passe en clair : ne jamais les stocker ni les transmettre ainsi ; "
+    "utiliser un hachage adapté (bcrypt, Argon2) et les retirer des exports.",
 }
 
 # Libellés lisibles pour les colonnes repérées par leur seul nom.
@@ -54,6 +57,7 @@ LIBELLE_INDICE: dict[str, str] = {
     "iban": "Coordonnées bancaires (IBAN)",
     "carte_bancaire": "Numéro de carte bancaire",
     "imei": "Identifiant de téléphone (IMEI)",
+    "mot_de_passe": "Mot de passe",
 }
 
 BASES_LEGALES = [

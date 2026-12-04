@@ -127,6 +127,49 @@ def is_imei(value: str) -> bool:
     return luhn_valid(imei)
 
 
+_MDP_INTERDITS = re.compile(r"[/@]|https?|www\\.", re.IGNORECASE)
+
+
+def is_password(value: str) -> bool:
+    """Mot de passe probable : 8 à 64 caractères sans espace, mêlant minuscules, majuscules,
+    chiffres et symboles (les quatre familles doivent être présentes)."""
+    value = value.strip()
+    if not 8 <= len(value) <= 64 or " " in value or _MDP_INTERDITS.search(value):
+        return False
+    familles = (
+        any(c.islower() for c in value),
+        any(c.isupper() for c in value),
+        any(c.isdigit() for c in value),
+        any(not c.isalnum() for c in value),
+    )
+    return all(familles)
+
+
+# Un mot de passe annoncé dans la phrase (« mot de passe : … », « mdp = … ») est retenu
+# même s'il est simple ; sinon, seul un jeton « complexe » au sens de is_password() l'est.
+PASSWORD_CONTEXT = re.compile(
+    r"(?:mot de passe|mots de passe|mdp|password|passwd|pwd)"
+    r"(?:\s+(?:est|actuel|temporaire|provisoire|initial|par défaut))*\s*[:=]?\s*"
+    r"[«\"']?(?P<mdp>[^\s«»\"',;]{6,64})",
+    re.IGNORECASE,
+)
+_PONCTUATION_FINALE = ".,;:!?)»\"'"
+
+
+def find_passwords(text: str) -> list[str]:
+    trouves: list[str] = []
+    for m in PASSWORD_CONTEXT.finditer(text):
+        candidat = m.group("mdp").rstrip(_PONCTUATION_FINALE)
+        if len(candidat) >= 6 and not _MDP_INTERDITS.search(candidat) and candidat not in trouves:
+            trouves.append(candidat)
+    # Les passages « mot de passe : … » déjà traités sont retirés avant la recherche par complexité.
+    for jeton in PASSWORD_CONTEXT.sub(" ", text).split():
+        jeton = jeton.strip(_PONCTUATION_FINALE + "(«")
+        if is_password(jeton) and jeton not in trouves:
+            trouves.append(jeton)
+    return trouves
+
+
 # --- Recherche dans du texte libre -------------------------------------------
 # Versions non ancrées des formats ci-dessus : elles repèrent des candidats au
 # milieu d'une phrase, que la fonction check() valide ensuite (clé de contrôle).
@@ -194,6 +237,7 @@ DETECTORS: list[Detector] = [
     Detector("iban", "Coordonnées bancaires (IBAN)", "élevée", is_iban, search=IBAN_SEARCH),
     Detector("carte_bancaire", "Numéro de carte bancaire", "élevée", is_credit_card, finder=find_credit_cards),
     Detector("imei", "Identifiant de téléphone (IMEI)", "standard", is_imei, finder=find_imeis),
+    Detector("mot_de_passe", "Mot de passe", "élevée", is_password, finder=find_passwords),
 ]
 
 
@@ -229,6 +273,7 @@ COLUMN_HINTS: dict[str, tuple[str, ...]] = {
     "iban": ("iban", "rib", "bic"),
     "carte_bancaire": ("carte", "card", "cb", "pan"),
     "imei": ("imei",),
+    "mot_de_passe": ("password", "mdp", "pwd", "passwd", "mot_de_passe", "motdepasse"),
 }
 
 
