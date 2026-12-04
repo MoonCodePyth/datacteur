@@ -114,7 +114,7 @@ def registre(
     dpo: str = typer.Option("À COMPLÉTER", "--dpo", help="Coordonnées du DPO, le cas échéant."),
     sample: int = typer.Option(1000, "--sample", "-n", help="Nombre de lignes analysées par fichier."),
     ia: bool = typer.Option(False, "--ia", help="Demande des suggestions à un LLM local (Ollama)."),
-    modele: str = typer.Option("mistral", "--modele", help="Modèle Ollama à utiliser."),
+    modele: str = typer.Option("mistral-nemo", "--modele", help="Modèle Ollama à utiliser."),
     hote: str = typer.Option("http://localhost:11434", "--hote", help="Adresse du serveur Ollama."),
 ) -> None:
     """Génère ou met à jour la fiche de registre (article 30 du RGPD) d'un traitement."""
@@ -146,6 +146,22 @@ def registre(
         console.print(f"[yellow]Encore à compléter dans {chemin_yaml.name} :[/yellow] {', '.join(a_completer)}")
     if fiche.get("suggestions_ia"):
         console.print(f"[cyan]Suggestions de l'IA ajoutées en fin de fiche : à valider dans {chemin_md.name}.[/cyan]")
+
+
+@app.command()
+def exporter(
+    dossier: Path = typer.Argument(Path("registre"), exists=True, file_okay=False, help="Dossier des fiches YAML."),
+    sortie: Path = typer.Option(Path("registre.xlsx"), "--sortie", "-o", help="Fichier Excel à créer."),
+) -> None:
+    """Exporte toutes les fiches du registre dans un classeur Excel."""
+    from datacteur.export_excel import exporter as exporter_excel
+
+    try:
+        nb = exporter_excel(dossier, sortie)
+    except ValueError as err:
+        console.print(f"[red]{err}[/red]")
+        raise typer.Exit(code=2)
+    console.print(f"[green]{nb} traitement(s) exporté(s) dans {sortie}[/green] (cases « À COMPLÉTER » en orange).")
 
 
 @app.command()

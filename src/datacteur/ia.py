@@ -17,7 +17,7 @@ from typing import Callable
 
 from datacteur.registre import BASES_LEGALES
 
-MODELE_PAR_DEFAUT = "mistral"
+MODELE_PAR_DEFAUT = "mistral-nemo"
 HOTE_PAR_DEFAUT = "http://localhost:11434"
 
 CHAMPS_SUGGERES = (

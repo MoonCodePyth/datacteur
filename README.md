@@ -55,13 +55,23 @@ datacteur registre examples/clients_demo.csv --nom "Gestion des clients" --respo
   les catégories détectées **sans écraser** ce qui a été complété à la main.
   Versionnez le dossier `registre/` dans Git pour garder l'historique.
 
+### Export Excel
+
+```bash
+datacteur exporter registre --sortie registre.xlsx
+```
+
+Un classeur réunit toutes les fiches : onglets **Registre**, **Données**, **Vigilance** et
+**Suggestions IA**. Les cases encore « À COMPLÉTER » sont surlignées en orange, les données
+à sensibilité élevée en rouge.
+
 ### Suggestions par une IA locale (optionnel)
 
 Avec [Ollama](https://ollama.com) installé sur votre machine, Datacteur peut proposer
 finalités, base légale, destinataires, durées de conservation et mesures de sécurité :
 
 ```bash
-ollama pull mistral
+ollama pull mistral-nemo
 datacteur registre examples/clients_demo.csv --nom "Gestion des clients" --ia
 ```
 
@@ -71,8 +81,23 @@ datacteur registre examples/clients_demo.csv --nom "Gestion des clients" --ia
 - Les propositions sont rangées dans une section « Suggestions de l'IA » **à valider** :
   elles ne remplacent jamais une rubrique de la fiche. Une base légale inventée par le
   modèle (hors des six bases du RGPD) est automatiquement écartée.
+- Modèle par défaut : `mistral-nemo` (12 milliards de paramètres, tient dans 12 Go de mémoire vidéo).
+  Autre modèle : `--modele mistral`.
 - La base légale est proposée **finalité par finalité**, et le modèle signale les données
   qui ne semblent pas nécessaires (**alertes de minimisation**, article 5 du RGPD).
+
+#### Comparaison des modèles (traitement « Gestion des clients » du jeu de démonstration)
+
+| Critère | mistral (7B) | mistral-nemo (12B) |
+|---|---|---|
+| Finalités inventées | oui (newsletter, factures, paiements) | non |
+| Base légale | correcte pour les commandes, erronée pour la facturation | correcte |
+| Alerte NIR (minimisation) | reformule le point de vigilance | recommande de supprimer la colonne `num_secu` |
+| Personnes concernées | ajoute des « employés » sans raison | clients uniquement |
+| Durée de conservation | vague (« raisonnable ») | précise, mais justification approximative |
+
+Conclusion : l'IA reste une aide à la rédaction. Les points certains (comme le NIR) sont traités
+par des règles déterministes de Datacteur, indépendantes du modèle.
 
 ## Évaluation
 
@@ -118,7 +143,7 @@ pas encore couverts.
 - [ ] Connexion à PostgreSQL
 - [ ] Détection enrichie avec Microsoft Presidio (noms de personnes, adresses)
 - [x] Génération de fiches de registre (YAML, Markdown) inspirées du modèle CNIL
-- [ ] Export Excel des fiches de registre
+- [x] Export Excel des fiches de registre
 - [x] Suggestions de finalité, base légale et durée de conservation par un LLM local (Ollama)
 - [ ] GitHub Action et intégration dbt
 

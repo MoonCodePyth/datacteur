@@ -67,30 +67,28 @@ suggestions_ia:
   finalites:
   - finalite: Gestion des commandes clients
     base_legale: contrat
-    justification: Nécessaire pour la fourniture de services ou de produits
-  - finalite: Gestion des factures clients
-    base_legale: contrat
-    justification: Nécessaire pour la fourniture de services ou de produits
-  - finalite: Gestion des paiements clients
-    base_legale: contrat
-    justification: Nécessaire pour la fourniture de services ou de produits
+    justification: Le traitement des données est nécessaire pour l'exécution du contrat
+      de vente.
   alertes_minimisation:
-  - Le NIR ne doit être utilisé que dans les cas prévus par la réglementation (décret
-    « cadre NIR »).
-  - L'accès aux coordonnées bancaires doit être restreint et tracé.
+  - Le NIR ne semble pas nécessaire pour la gestion des commandes clients. Il est
+    recommandé de supprimer la colonne num_secu.
   personnes_concernees:
-  - Clients
-  - Employés de l'entreprise
+  - Les clients de l'entreprise
   destinataires:
-  - Services internes de l'entreprise
-  - Prestataires de services (par exemple, fournisseurs de services de paiement)
-  durees_de_conservation: Les coordonnées clients doivent être conservées pendant
-    la durée du contrat et pendant une période de conservation raisonnable suivant
-    la fin du contrat.
+  - Le service commercial
+  - Le service administratif
+  - Le prestataire de service informatique
+  durees_de_conservation: Les données seront conservées pendant la durée de la relation
+    contractuelle avec le client et pendant 5 ans après la fin de cette relation,
+    conformément aux règles fiscales et comptables.
   mesures_de_securite:
-  - Chiffrement des données sensibles
-  - Restriction d'accès aux données sensibles
-  - Audits réguliers de la sécurité des données
-  - Formation des employés à la protection des données
-  modele: mistral
+  - Les données sensibles telles que les coordonnées bancaires et le NIR seront cryptées
+    au repos et en transit.
+  - Les accès aux données seront restreints et tracés pour limiter les risques d'utilisation
+    abusive.
+  - Des sauvegardes régulières seront effectuées pour garantir la disponibilité des
+    données.
+  - Des mesures de formation et de sensibilisation seront mises en place pour les
+    employés ayant accès aux données.
+  modele: mistral-nemo
   statut: À VALIDER par le responsable du traitement ou le DPO

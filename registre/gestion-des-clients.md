@@ -44,35 +44,32 @@
 ## Sources analysées
 - clients_demo.csv
 
-## Suggestions de l'IA (mistral) — À VALIDER par le responsable du traitement ou le DPO
+## Suggestions de l'IA (mistral-nemo) — À VALIDER par le responsable du traitement ou le DPO
 
 *Propositions générées localement, à vérifier puis recopier dans les rubriques ci-dessus.*
 
 **⚠️ Alertes de minimisation**
-- Le NIR ne doit être utilisé que dans les cas prévus par la réglementation (décret « cadre NIR »).
-- L'accès aux coordonnées bancaires doit être restreint et tracé.
+- Le NIR ne semble pas nécessaire pour la gestion des commandes clients. Il est recommandé de supprimer la colonne num_secu.
 
 **Finalités et bases légales**
-- Gestion des commandes clients → *contrat* — Nécessaire pour la fourniture de services ou de produits
-- Gestion des factures clients → *contrat* — Nécessaire pour la fourniture de services ou de produits
-- Gestion des paiements clients → *contrat* — Nécessaire pour la fourniture de services ou de produits
+- Gestion des commandes clients → *contrat* — Le traitement des données est nécessaire pour l'exécution du contrat de vente.
 
 **Personnes concernées**
-- Clients
-- Employés de l'entreprise
+- Les clients de l'entreprise
 
 **Destinataires**
-- Services internes de l'entreprise
-- Prestataires de services (par exemple, fournisseurs de services de paiement)
+- Le service commercial
+- Le service administratif
+- Le prestataire de service informatique
 
 **Durées de conservation**
-- Les coordonnées clients doivent être conservées pendant la durée du contrat et pendant une période de conservation raisonnable suivant la fin du contrat.
+- Les données seront conservées pendant la durée de la relation contractuelle avec le client et pendant 5 ans après la fin de cette relation, conformément aux règles fiscales et comptables.
 
 **Mesures de sécurité**
-- Chiffrement des données sensibles
-- Restriction d'accès aux données sensibles
-- Audits réguliers de la sécurité des données
-- Formation des employés à la protection des données
+- Les données sensibles telles que les coordonnées bancaires et le NIR seront cryptées au repos et en transit.
+- Les accès aux données seront restreints et tracés pour limiter les risques d'utilisation abusive.
+- Des sauvegardes régulières seront effectuées pour garantir la disponibilité des données.
+- Des mesures de formation et de sensibilisation seront mises en place pour les employés ayant accès aux données.
 
 ---
 *Datacteur — aide à la conformité, à faire valider par le responsable du traitement ou le DPO.*
