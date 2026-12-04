@@ -12,6 +12,21 @@ def test_is_password():
     assert not is_password("FR7630006000011234567890189")  # IBAN
 
 
+def test_mots_de_passe_aleatoires():
+    assert is_password("omn1ecbpyjqc")
+    assert is_password("c7dfgm3jipro")
+    assert not is_password("Bordeaux2026")  # mot suivi d'une année
+    assert not is_password("bonjourlemonde")  # aucun chiffre
+
+
+def test_pas_un_mot_de_passe():
+    assert not is_password("Hilda.Casper42")  # nom d'utilisateur
+    assert not is_password("Roy_Zulauf2")
+    assert not is_password("Grady.Von-Parisian73")
+    assert not is_password("89555.58Peso")  # montant
+    assert not is_password("TT$74.98k")
+
+
 def test_mot_de_passe_annonce():
     assert find_passwords("Votre mot de passe temporaire est : soleil42.") == ["soleil42"]
     assert find_passwords("mdp=Azerty123") == ["Azerty123"]

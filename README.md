@@ -167,7 +167,7 @@ spaCy français. Sans ces paquets, ces deux détecteurs sont simplement désacti
 | IBAN | format + modulo 97 | élevée |
 | Carte bancaire | 13 à 19 chiffres + clé de Luhn | élevée |
 | Identifiant de téléphone (IMEI) | 15 chiffres + clé de Luhn | standard |
-| Mot de passe | annoncé dans la phrase (« mot de passe : … ») ou jeton complexe (minuscules, majuscules, chiffres et symboles) | élevée |
+| Mot de passe | annoncé dans la phrase (« mot de passe : … »), jeton complexe (minuscules, majuscules, chiffres et symboles) ou chaîne aléatoire de lettres et chiffres ; noms d'utilisateur et montants exclus | élevée |
 | Nom, prénom, adresse, date de naissance… | indices dans le nom de colonne | standard |
 
 ## Feuille de route

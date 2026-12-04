@@ -128,21 +128,40 @@ def is_imei(value: str) -> bool:
 
 
 _MDP_INTERDITS = re.compile(r"[/@]|https?|www\\.", re.IGNORECASE)
+# Nom d'utilisateur du type Prenom.Nom42 ou Prenom_Nom7 : ce n'est pas un mot de passe.
+_NOM_UTILISATEUR = re.compile(r"^[A-Z][a-zà-ÿ]+[._-][A-Z][A-Za-zà-ÿ-]*\d*$")
+# Montant : nombre à deux décimales (74.98, 89555,58), avec ou sans devise autour.
+_MONTANT = re.compile(r"\d[.,]\d{2}(?!\d)")
+# Symboles « faibles », fréquents dans les identifiants : ils ne suffisent pas à faire un mot de passe.
+_SYMBOLES_FAIBLES = set("._-")
+
+
+def _ressemble_a_autre_chose(value: str) -> bool:
+    return bool(_MDP_INTERDITS.search(value) or _NOM_UTILISATEUR.match(value) or _MONTANT.search(value))
 
 
 def is_password(value: str) -> bool:
-    """Mot de passe probable : 8 à 64 caractères sans espace, mêlant minuscules, majuscules,
-    chiffres et symboles (les quatre familles doivent être présentes)."""
+    """Mot de passe probable, sans espace, selon l'une de deux formes :
+
+    - « complexe » : 8 à 64 caractères mêlant minuscules, majuscules, chiffres et symboles ;
+    - « aléatoire » : 10 à 20 lettres et chiffres, avec au moins un chiffre placé AVANT une lettre
+      (ex. ``omn1ecbpyjqc``), ce qui écarte les mots suivis d'une année comme ``Bordeaux2026``.
+    """
     value = value.strip()
-    if not 8 <= len(value) <= 64 or " " in value or _MDP_INTERDITS.search(value):
+    if " " in value or _ressemble_a_autre_chose(value):
         return False
-    familles = (
-        any(c.islower() for c in value),
-        any(c.isupper() for c in value),
-        any(c.isdigit() for c in value),
-        any(not c.isalnum() for c in value),
-    )
-    return all(familles)
+    if 8 <= len(value) <= 64:
+        familles = (
+            any(c.islower() for c in value),
+            any(c.isupper() for c in value),
+            any(c.isdigit() for c in value),
+            any(not c.isalnum() and c not in _SYMBOLES_FAIBLES for c in value),
+        )
+        if all(familles):
+            return True
+    if value.isalnum() and 10 <= len(value) <= 20 and any(c.islower() for c in value):
+        return bool(re.search(r"\d[A-Za-z]", value))
+    return False
 
 
 # Un mot de passe annoncé dans la phrase (« mot de passe : … », « mdp = … ») est retenu
@@ -160,7 +179,7 @@ def find_passwords(text: str) -> list[str]:
     trouves: list[str] = []
     for m in PASSWORD_CONTEXT.finditer(text):
         candidat = m.group("mdp").rstrip(_PONCTUATION_FINALE)
-        if len(candidat) >= 6 and not _MDP_INTERDITS.search(candidat) and candidat not in trouves:
+        if len(candidat) >= 6 and not _ressemble_a_autre_chose(candidat) and candidat not in trouves:
             trouves.append(candidat)
     # Les passages « mot de passe : … » déjà traités sont retirés avant la recherche par complexité.
     for jeton in PASSWORD_CONTEXT.sub(" ", text).split():
